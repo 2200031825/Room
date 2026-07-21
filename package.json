@@ -1,0 +1,12 @@
+{
+  "name": "the-room",
+  "version": "1.0.0",
+  "description": "The Room - Horror Interactive Experience",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["horror", "game", "the-room"],
+  "license": "MIT"
+}
