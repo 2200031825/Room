@@ -1,57 +1,31 @@
 # The Room - Horror Interactive Experience
 
-## Quick Start
+No backend server needed. Just open `index.html` in a browser.
 
-```bash
-npm start
-```
+## Deploy to GitHub Pages (Recommended)
 
-Or directly:
+1. Go to your repo **Settings → Pages**
+2. Under **Branch**, select `master` and root folder `/`
+3. Click **Save**
+4. Your app will be live at `https://2200031825.github.io/Room/`
 
-```bash
-node server.js
-```
+## Alternative Static Hosting
 
-Then open **http://localhost:8080** in your browser.
+Upload the entire folder to **Netlify**, **Vercel**, or any static file host — zero config.
 
 ## How to test on other devices
 
-1. Run the server: `npm start`
-2. Look for the **Network** URL in the terminal output (e.g., `http://192.168.1.100:8080`)
-3. Open that URL on other devices connected to the same Wi-Fi
-4. One device clicks **Host Game**, others click **Join Game**
-
-## Deployment
-
-### Option 1: Node.js (anywhere)
-
-```bash
-npm start
-```
-
-Set `PORT` environment variable to change port:
-
-```bash
-PORT=3000 npm start
-```
-
-### Option 2: Static file server (Nginx, Apache, etc.)
-
-Point your web server to this directory. The app is a single `index.html` file with bundled CSS/JS.
-
-### Option 3: Any static hosting (Vercel, Netlify, GitHub Pages)
-
-Upload the entire folder as-is. The app works as a static site — no build step needed.
+1. Deploy to GitHub Pages (steps above)
+2. Open the URL on all devices
+3. One device clicks **Host Game**, others click **Join Game**
 
 ## Requirements
 
-- **Node.js** v14+ for the server (or any static file server)
-- **Internet connection** for clients (PeerJS WebRTC cloud signaling)
+- **Internet connection** for all devices (PeerJS WebRTC cloud signaling)
+- **Modern browser** (Chrome, Firefox, Edge, Safari)
 
 ## Files
 
 | File | Purpose |
 |------|---------|
-| `index.html` | The complete application |
-| `server.js` | Simple Node.js HTTP server |
-| `package.json` | Project metadata |
+| `index.html` | The complete application (all HTML, CSS, JS in one file) |
