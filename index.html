@@ -749,7 +749,11 @@ function handleHostMessage(conn, data, idx) {
   }
   if (data.type === 'pass-host') {
     var sucIdx = data.successorIdx;
-    if (sucIdx >= 0 && sucIdx < totalPlayers && connections[sucIdx] && connections[sucIdx].open) {
+    if (sucIdx === 0) {
+      currentHostIdx = -1; amHost = true;
+      document.getElementById('hostBar').style.display = 'block';
+      updateHostBar();
+    } else if (sucIdx >= 0 && sucIdx < totalPlayers && connections[sucIdx] && connections[sucIdx].open) {
       connections[sucIdx].send({ type: 'you-are-host', playerIndex: sucIdx });
     }
     broadcastToAll({ type: 'eliminated-update', eliminated: playersEliminated });
@@ -808,6 +812,11 @@ function updateEliminateSection() {
 function eliminatePlayer(idx) {
   if (role === 'player' && amHost) {
     playersEliminated[idx] = true;
+    if (idx === myPlayerIndex) {
+      document.getElementById('eliminatedOverlay').classList.add('active');
+      amHost = false;
+      document.getElementById('hostBar').style.display = 'none';
+    }
     updateHostBar();
     if (hostConn && hostConn.open) {
       hostConn.send({ type: 'eliminate', playerIndex: idx });
@@ -833,7 +842,7 @@ function eliminatePlayer(idx) {
     }
   }
   playersEliminated[idx] = true;
-  if (idx === 0 && role === 'host' && currentHostIdx === -1) {
+  if (idx === 0 && role === 'host') {
     document.getElementById('eliminatedOverlay').classList.add('active');
   } else if (connections[idx] && connections[idx].open) {
     connections[idx].send({ type: 'you-eliminated' });
@@ -1117,6 +1126,10 @@ function handlePlayerMessage(data) {
     if (window._welcomeTimer) { clearTimeout(window._welcomeTimer); window._welcomeTimer = null; }
     myPlayerIndex = data.playerIndex;
     totalPlayers = data.totalPlayers;
+    playersEliminated = new Array(totalPlayers).fill(false);
+    playersSubmitted = new Array(totalPlayers).fill(false);
+    playerDetails = new Array(totalPlayers).fill(null);
+    amHost = false; currentHostIdx = -1; gameStarted = false;
     document.getElementById('playerIndexDisplay').textContent = 'Soul ' + (myPlayerIndex + 1);
     document.getElementById('endPlayerCount').textContent = totalPlayers;
     showScreen('screen-player-details');
