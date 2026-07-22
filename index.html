@@ -551,6 +551,12 @@ label { display: block; margin-bottom: 6px; color: #660000; font-size: 0.95em; l
     <p style="color:#660000;font-style:italic;">
       You have 24 hours. Choose wisely who lives and who dies.
     </p>
+    <div id="endTimerWrap" style="font-family:'Creepster',cursive;font-size:2.5em;color:#cc0000;margin:20px 0;display:none;">
+      <span id="endTimerDisplay">24:00:00</span>
+    </div>
+    <div id="endTimerExpired" style="display:none;font-size:1.8em;color:#ff0000;font-weight:bold;margin:20px 0;animation:flicker 0.5s infinite;">
+      &#9762; TIME IS UP. YOU ARE DEAD. &#9762;
+    </div>
     <br>
     <button class="btn" onclick="resetGame()">Play Again</button>
   </div>
@@ -872,6 +878,36 @@ function showEndScreen(winnerIdx, survivors, total) {
     document.getElementById('endWinnerName').textContent = 'You';
   }
   showScreen('screen-end');
+  startInviteTimer();
+}
+
+function startInviteTimer() {
+  document.getElementById('endTimerExpired').style.display = 'none';
+  document.getElementById('endTimerWrap').style.display = 'block';
+  var deadline = localStorage.getItem('theroom_deadline');
+  if (!deadline) {
+    deadline = Date.now() + 24 * 60 * 60 * 1000;
+    localStorage.setItem('theroom_deadline', deadline);
+  }
+  if (window._inviteTimer) clearInterval(window._inviteTimer);
+  window._inviteTimer = setInterval(function() {
+    var remaining = parseInt(deadline) - Date.now();
+    if (remaining <= 0) {
+      clearInterval(window._inviteTimer);
+      window._inviteTimer = null;
+      document.getElementById('endTimerWrap').style.display = 'none';
+      document.getElementById('endTimerExpired').style.display = 'block';
+      localStorage.removeItem('theroom_deadline');
+      return;
+    }
+    var hrs = Math.floor(remaining / 3600000);
+    var mins = Math.floor((remaining % 3600000) / 60000);
+    var secs = Math.floor((remaining % 60000) / 1000);
+    document.getElementById('endTimerDisplay').textContent =
+      String(hrs).padStart(2, '0') + ':' +
+      String(mins).padStart(2, '0') + ':' +
+      String(secs).padStart(2, '0');
+  }, 1000);
 }
 
 function updateHostBar() {
@@ -1334,6 +1370,10 @@ function resetGame() {
   document.getElementById('hostBar').style.display = 'none';
   document.getElementById('endSurvivorCount').textContent = '0';
   document.getElementById('endPlayerCount').textContent = '0';
+  if (window._inviteTimer) { clearInterval(window._inviteTimer); window._inviteTimer = null; }
+  localStorage.removeItem('theroom_deadline');
+  document.getElementById('endTimerWrap').style.display = 'none';
+  document.getElementById('endTimerExpired').style.display = 'none';
   if (myPeer) { myPeer.destroy(); myPeer = null; }
   connections = []; hostConn = null;
   showScreen('screen-welcome');
