@@ -643,7 +643,7 @@ function createRoom() {
   playersSubmitted = new Array(totalPlayers).fill(false);
   playersEliminated = new Array(totalPlayers).fill(false);
   playerDetails = new Array(totalPlayers).fill(null);
-  connections = [];
+  connections = [null]; // index 0 = host (no conn), players start at index 1
   currentHostIdx = -1;
   amHost = true;
   // Auto-submit host as player 0
@@ -763,7 +763,7 @@ function handleHostMessage(conn, data, idx) {
 
 function broadcastToAll(msg) {
   for (let i = 0; i < connections.length; i++) {
-    if (connections[i].open) connections[i].send(msg);
+    if (connections[i] && connections[i].open) connections[i].send(msg);
   }
 }
 
