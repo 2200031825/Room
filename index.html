@@ -825,6 +825,7 @@ function eliminatePlayer(idx) {
   }
   if (role !== 'host') return;
   if (idx === 0 && currentHostIdx === -1 && amHost) {
+    if (!confirm('You are about to eliminate YOURSELF. Host controls will be passed to another player. Are you sure?')) { return; }
     // Host eliminating themselves — auto-pass to first active player
     var successor = -1;
     for (var si = 1; si < totalPlayers; si++) {
@@ -934,7 +935,9 @@ function updateHostBar() {
     if (isHost && currentHostIdx !== -1) label += ' &#9733;';
     div.innerHTML = '<span class="hbp-name">' + label + '</span><span class="hbp-status ' + (elim ? 'eliminated' : 'active') + '">' + (elim ? '&#9760;' : '') + '</span>';
     if (!elim && (i === 0 || role === 'host' || hostConn)) {
-      div.innerHTML += '<button class="btn-elim" onclick="eliminatePlayer(' + i + ')" style="margin-left:4px;">ELIM</button>';
+      var btnStyle = (i === 0 && role === 'host') ? 'margin-left:4px;border-color:#880000;color:#880000;font-size:0.65em;' : 'margin-left:4px;';
+      var btnLabel = (i === 0 && role === 'host') ? '&#9760;SELF' : 'ELIM';
+      div.innerHTML += '<button class="btn-elim" onclick="eliminatePlayer(' + i + ')" style="' + btnStyle + '">' + btnLabel + '</button>';
     }
     if (!elim && i > 0 && !isHost && (role === 'host' || hostConn)) {
       div.innerHTML += '<button class="btn-elim" onclick="passHostTo(' + i + ')" style="margin-left:2px;border-color:#660000;color:#660000;">PASS</button>';
@@ -1202,6 +1205,7 @@ function handlePlayerMessage(data) {
       }
       document.getElementById('eliminatedOverlay').classList.remove('active');
       showScreen('screen-end');
+      startInviteTimer();
     }
     // If not winner and not timer-end survivor: stay on eliminated overlay
   }
